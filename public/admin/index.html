@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Admin · shkfilez</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--ink:#1a1a1a;--mute:#767676;--line:#ececec;--soft:#f6f6f6;--blue:#0b2a7a;--err:#c0392b;--ok:#1f8a4c}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+[hidden]{display:none!important}
+header{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);z-index:5;padding-top:env(safe-area-inset-top,0px)}
+.bar{max-width:880px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:16px}
+.bar b{font-size:17px;letter-spacing:-.2px}.shk{color:var(--blue)}
+.sp{flex:1}
+.bar a,.link{color:var(--mute);font:inherit;font-size:13.5px;font-weight:600;text-decoration:none;background:none;border:0;padding:0;cursor:pointer}
+.bar a:hover,.link:hover{color:var(--ink)}
+.wrap{max-width:880px;margin:0 auto;padding:24px 20px 64px}
+.narrow{max-width:360px;padding-top:15vh}
+h1{font-size:22px;font-weight:600;letter-spacing:-.3px;margin:0 0 16px}
+h2{font-size:16px;font-weight:600;margin:0 0 14px}
+.tabs{display:flex;gap:8px;margin-bottom:20px}
+.tabs button{font:inherit;font-size:13.5px;font-weight:600;padding:8px 16px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);cursor:pointer}
+.tabs button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.panel{border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--soft);margin-bottom:24px;display:grid;gap:12px}
+label{display:grid;gap:5px;font-size:13px;font-weight:600;color:var(--mute)}
+input,select{width:100%;font:inherit;font-weight:400;color:var(--ink);border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 12px;outline:none}
+input:focus,select:focus{border-color:#999}
+input[type=file]{padding:7px 10px;font-size:13px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.row input[type=file]{flex:1;min-width:200px}
+.hint{font-size:12.5px;color:var(--mute)}
+.btn{font:inherit;font-size:14px;font-weight:600;border:0;border-radius:10px;padding:10px 20px;background:var(--ink);color:#fff;cursor:pointer}
+.btn:hover{background:#000}.btn:disabled{opacity:.5;cursor:wait}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.ghost:hover{background:var(--soft)}
+.pv{width:56px;height:56px;object-fit:cover;border-radius:10px;border:1px solid var(--line);background:#fff}
+.item{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.item:last-child{border-bottom:1px solid var(--line)}
+.item .th{width:44px;height:44px;flex:none;border-radius:8px;background:var(--soft);border:1px solid var(--line);display:grid;place-items:center;color:#aaa;font-weight:700;overflow:hidden}
+.item .th img{width:100%;height:100%;object-fit:cover}
+.item .tx{flex:1;min-width:0}
+.item .t{font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .m{color:var(--mute);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.act{display:flex;gap:6px}
+.act button{font:inherit;font-size:12.5px;font-weight:600;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer}
+.act button:hover{background:var(--soft)}
+.act .del{color:var(--err)}
+.empty{color:var(--mute);padding:24px 0;text-align:center}
+.err{color:var(--err);font-size:13.5px;min-height:20px;margin:8px 0 0}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:13.5px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:20}
+#toast.show{opacity:1;transform:translateX(-50%)}
+#toast.bad{background:var(--err)}
+#lf{display:grid;gap:12px}
+</style>
+</head>
+<body>
+
+<div id="login" class="wrap narrow" hidden>
+  <h1>Masuk admin</h1>
+  <form id="lf">
+    <input id="pw" type="password" placeholder="Password admin" autocomplete="current-password" required>
+    <button class="btn">Masuk</button>
+  </form>
+  <p id="lerr" class="err"></p>
+</div>
+
+<div id="app" hidden>
+  <header><div class="bar">
+    <b>Admin <span class="shk">shk</span>filez</b><span class="sp"></span>
+    <a href="/" target="_blank" rel="noopener">Lihat situs</a>
+    <button id="out" class="link">Keluar</button>
+  </div></header>
+
+  <main class="wrap">
+    <nav class="tabs">
+      <button data-tab="items" class="on">File</button>
+      <button data-tab="cats">Kategori</button>
+    </nav>
+
+    <section id="tab-items">
+      <form id="if" class="panel">
+        <h2 id="ift">Tambah file</h2>
+        <label>Judul<input name="t" required maxlength="160"></label>
+        <label>Kategori<select name="c" required></select></label>
+        <label>Info file (contoh: PDF · 2 MB)<input name="m" maxlength="120"></label>
+        <label>Tautan unduhan<input name="link" type="url" required placeholder="https://..."></label>
+        <div class="row"><input type="file" id="ffile"><span id="fst" class="hint">Atau upload file langsung ke sini.</span></div>
+        <label>Thumbnail (opsional)</label>
+        <div class="row"><img id="ipv" class="pv" alt="" hidden><input type="file" id="fimg" accept="image/*"></div>
+        <div class="row"><button class="btn" id="isv">Simpan file</button><button type="button" class="btn ghost" id="ic" hidden>Batal</button></div>
+      </form>
+      <h2>Daftar file</h2>
+      <div id="il"></div>
+    </section>
+
+    <section id="tab-cats" hidden>
+      <form id="cf" class="panel">
+        <h2 id="cft">Tambah kategori</h2>
+        <label>Nama kategori<input name="name" required maxlength="80"></label>
+        <label>Gambar (opsional)</label>
+        <div class="row"><img id="cpv" class="pv" alt="" hidden><input type="file" id="cimg" accept="image/*"></div>
+        <div class="row"><button class="btn" id="csv">Simpan kategori</button><button type="button" class="btn ghost" id="cc" hidden>Batal</button></div>
+      </form>
+      <h2>Daftar kategori</h2>
+      <div id="cl"></div>
+    </section>
+  </main>
+</div>
+<div id="toast" role="status"></div>
+
+<script type="module">
+import { upload } from "https://esm.sh/@vercel/blob@1.0.0/client";
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const uid = () => Math.random().toString(36).slice(2, 10);
+const slug = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "kategori";
+const size = n => n >= 1048576 ? (n / 1048576).toFixed(n >= 10485760 ? 0 : 1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB";
+
+let pw = sessionStorage.getItem("pw") || "";
+let data = { cats: [], items: [] };
+let editI = null, imgI = "", editC = null, imgC = "", busy = 0;
+
+function toast(msg, bad) {
+  const t = $("#toast");
+  t.textContent = msg; t.className = "show" + (bad ? " bad" : "");
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.className = "", 2600);
+}
+
+async function api(method, body) {
+  const r = await fetch("/api/admin", {
+    method,
+    headers: { "x-admin-password": pw, "content-type": "application/json" },
+    body: body && JSON.stringify(body),
+  });
+  if (!r.ok) throw new Error(r.status === 401 ? "Password salah" : "Gagal (" + r.status + ")");
+  return r.json();
+}
+
+async function save(msg) {
+  try { await api("POST", data); toast(msg); }
+  catch (e) { toast(e.message, true); }
+  renderAll();
+}
+
+// --- upload ke Vercel Blob ---
+async function up(path, body, opts = {}) {
+  return upload(path, body, { access: "public", handleUploadUrl: "/api/upload", clientPayload: pw, ...opts });
+}
+
+async function shrink(file, max = 640) {
+  const bmp = await createImageBitmap(file);
+  const s = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const c = document.createElement("canvas");
+  c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s);
+  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+  return new Promise(r => c.toBlob(r, "image/jpeg", .85));
+}
+
+async function uploadImage(file, prefix) {
+  const blob = await shrink(file);
+  const r = await up(`img/${prefix}-${uid()}.jpg`, blob, { contentType: "image/jpeg" });
+  return r.url;
+}
+
+function setBusy(on, btn) {
+  busy += on ? 1 : -1;
+  btn.disabled = busy > 0;
+}
+
+// --- render ---
+const thumbHtml = (img, t) => `<div class="th">${img ? `<img src="${esc(img)}" alt="">` : esc((t || "?").trim().charAt(0))}</div>`;
+const catName = id => (data.cats.find(c => c.id === id) || {}).name || "Tanpa kategori";
+
+function renderAll() {
+  // kategori
+  $("#cl").innerHTML = data.cats.length ? data.cats.map(c => {
+    const n = data.items.filter(i => i.c === c.id).length;
+    return `<div class="item">${thumbHtml(c.img, c.name)}<div class="tx"><div class="t">${esc(c.name)}</div><div class="m">${n} file</div></div><div class="act"><button data-a="ec" data-id="${esc(c.id)}">Edit</button><button class="del" data-a="dc" data-id="${esc(c.id)}">Hapus</button></div></div>`;
+  }).join("") : `<div class="empty">Belum ada kategori. Buat satu di atas.</div>`;
+
+  // select kategori di form file
+  const sel = $("#if").c, cur = sel.value;
+  sel.innerHTML = data.cats.length
+    ? data.cats.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("")
+    : `<option value="">Buat kategori dulu</option>`;
+  if (cur && data.cats.some(c => c.id === cur)) sel.value = cur;
+
+  // file
+  $("#il").innerHTML = data.items.length ? data.items.map(i =>
+    `<div class="item">${thumbHtml(i.img, i.t)}<div class="tx"><div class="t">${esc(i.t)}</div><div class="m">${esc(catName(i.c))}${i.m ? " · " + esc(i.m) : ""}</div></div><div class="act"><button data-a="ei" data-id="${esc(i.id)}">Edit</button><button class="del" data-a="di" data-id="${esc(i.id)}">Hapus</button></div></div>`
+  ).join("") : `<div class="empty">Belum ada file. Tambahkan lewat formulir di atas.</div>`;
+}
+
+function resetI() {
+  editI = null; imgI = "";
+  $("#if").reset(); $("#ift").textContent = "Tambah file";
+  $("#ipv").hidden = true; $("#ic").hidden = true; $("#isv").textContent = "Simpan file";
+  $("#fst").textContent = "Atau upload file langsung ke sini.";
+}
+function resetC() {
+  editC = null; imgC = "";
+  $("#cf").reset(); $("#cft").textContent = "Tambah kategori";
+  $("#cpv").hidden = true; $("#cc").hidden = true; $("#csv").textContent = "Simpan kategori";
+}
+
+// --- form file ---
+$("#ffile").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const st = $("#fst"), btn = $("#isv");
+  setBusy(true, btn);
+  try {
+    st.textContent = "Mengunggah 0%...";
+    const r = await up("files/" + f.name, f, {
+      multipart: true,
+      onUploadProgress: p => st.textContent = `Mengunggah ${Math.round(p.percentage)}%...`,
+    });
+    const form = $("#if");
+    form.link.value = r.downloadUrl || r.url;
+    if (!form.m.value) form.m.value = ((f.name.split(".").pop() || "").toUpperCase() + " · " + size(f.size)).replace(/^ · /, "");
+    if (!form.t.value) form.t.value = f.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ");
+    st.textContent = "Terunggah: " + f.name;
+  } catch (err) { st.textContent = "Gagal mengunggah: " + err.message; }
+  setBusy(false, btn); e.target.value = "";
+};
+
+$("#fimg").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  setBusy(true, $("#isv"));
+  try { imgI = await uploadImage(f, "item"); $("#ipv").src = imgI; $("#ipv").hidden = false; }
+  catch (err) { toast("Gagal mengunggah gambar", true); }
+  setBusy(false, $("#isv")); e.target.value = "";
+};
+
+$("#if").onsubmit = async e => {
+  e.preventDefault();
+  const f = e.target;
+  if (!f.c.value) return toast("Pilih kategori dulu", true);
+  const it = { id: editI || uid(), t: f.t.value.trim(), c: f.c.value, m: f.m.value.trim(), link: f.link.value.trim(), img: imgI };
+  if (editI) data.items = data.items.map(x => x.id === editI ? it : x);
+  else data.items.unshift(it);
+  const msg = editI ? "File diperbarui" : "File ditambahkan";
+  resetI();
+  await save(msg);
+};
+$("#ic").onclick = resetI;
+
+// --- form kategori ---
+$("#cimg").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  setBusy(true, $("#csv"));
+  try { imgC = await uploadImage(f, "cat"); $("#cpv").src = imgC; $("#cpv").hidden = false; }
+  catch (err) { toast("Gagal mengunggah gambar", true); }
+  setBusy(false, $("#csv")); e.target.value = "";
+};
+
+$("#cf").onsubmit = async e => {
+  e.preventDefault();
+  const name = e.target.name.value.trim();
+  if (editC) {
+    data.cats = data.cats.map(c => c.id === editC ? { ...c, name, img: imgC } : c);
+  } else {
+    let id = slug(name), n = 2;
+    while (data.cats.some(c => c.id === id)) id = slug(name) + "-" + n++;
+    data.cats.push({ id, name, img: imgC });
+  }
+  const msg = editC ? "Kategori diperbarui" : "Kategori ditambahkan";
+  resetC();
+  await save(msg);
+};
+$("#cc").onclick = resetC;
+
+// --- edit / hapus ---
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-a]"); if (!b) return;
+  const id = b.dataset.id, a = b.dataset.a;
+  if (a === "ei") {
+    const i = data.items.find(x => x.id === id); if (!i) return;
+    const f = $("#if"); editI = id; imgI = i.img || "";
+    f.t.value = i.t; f.c.value = i.c; f.m.value = i.m; f.link.value = i.link;
+    $("#ift").textContent = "Edit file"; $("#isv").textContent = "Simpan perubahan"; $("#ic").hidden = false;
+    $("#ipv").src = imgI; $("#ipv").hidden = !imgI;
+    f.scrollIntoView({ behavior: "smooth", block: "center" });
+  } else if (a === "di") {
+    const i = data.items.find(x => x.id === id);
+    if (!i || !confirm(`Hapus file "${i.t}"?`)) return;
+    data.items = data.items.filter(x => x.id !== id);
+    if (editI === id) resetI();
+    await save("File dihapus");
+  } else if (a === "ec") {
+    const c = data.cats.find(x => x.id === id); if (!c) return;
+    const f = $("#cf"); editC = id; imgC = c.img || "";
+    f.name.value = c.name;
+    $("#cft").textContent = "Edit kategori"; $("#csv").textContent = "Simpan perubahan"; $("#cc").hidden = false;
+    $("#cpv").src = imgC; $("#cpv").hidden = !imgC;
+    f.scrollIntoView({ behavior: "smooth", block: "center" });
+  } else if (a === "dc") {
+    const c = data.cats.find(x => x.id === id); if (!c) return;
+    const n = data.items.filter(x => x.c === id).length;
+    if (!confirm(n ? `Hapus kategori "${c.name}" beserta ${n} file di dalamnya?` : `Hapus kategori "${c.name}"?`)) return;
+    data.cats = data.cats.filter(x => x.id !== id);
+    data.items = data.items.filter(x => x.c !== id);
+    if (editC === id) resetC();
+    await save("Kategori dihapus");
+  }
+});
+
+// --- tab ---
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x === b));
+  $("#tab-items").hidden = b.dataset.tab !== "items";
+  $("#tab-cats").hidden = b.dataset.tab !== "cats";
+});
+
+// --- login ---
+async function enter() {
+  const r = await fetch("/api/data", { cache: "no-store" });
+  const d = r.ok ? await r.json() : { cats: [], items: [] };
+  data = { cats: d.cats || [], items: (d.items || []).map(i => ({ ...i, id: i.id || uid() })) };
+  $("#login").hidden = true; $("#app").hidden = false;
+  renderAll();
+}
+
+$("#lf").onsubmit = async e => {
+  e.preventDefault();
+  pw = $("#pw").value;
+  try { await api("GET"); sessionStorage.setItem("pw", pw); $("#lerr").textContent = ""; await enter(); }
+  catch (err) { $("#lerr").textContent = err.message; }
+};
+$("#out").onclick = () => { sessionStorage.removeItem("pw"); location.reload(); };
+
+(async () => {
+  if (pw) { try { await api("GET"); return await enter(); } catch {} }
+  $("#login").hidden = false;
+})();
+</script>
+</body>
+</html>
